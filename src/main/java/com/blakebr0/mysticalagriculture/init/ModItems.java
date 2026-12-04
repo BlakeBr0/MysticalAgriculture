@@ -136,7 +136,7 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> IRON_SICKLE = register("iron_sickle", id -> new BaseSickleItem(id, ToolMaterial.IRON, 2));
     public static final DeferredHolder<Item, Item> GOLDEN_SICKLE = register("golden_sickle", id -> new BaseSickleItem(id, ToolMaterial.GOLD, 2));
     public static final DeferredHolder<Item, Item> DIAMOND_SICKLE = register("diamond_sickle", id -> new BaseSickleItem(id, ToolMaterial.DIAMOND, 3));
-    public static final DeferredHolder<Item, Item> NETHERITE_SICKLE = register("netherite_sickle", id -> new BaseSickleItem(id, ToolMaterial.NETHERITE, 3));
+    public static final DeferredHolder<Item, Item> NETHERITE_SICKLE = register("netherite_sickle", id -> new BaseSickleItem(id, ToolMaterial.NETHERITE, 3, Item.Properties::fireResistant));
 
     public static final DeferredHolder<Item, Item> WOODEN_SCYTHE = register("wooden_scythe", id -> new BaseScytheItem(id, ToolMaterial.WOOD, 1));
     public static final DeferredHolder<Item, Item> STONE_SCYTHE = register("stone_scythe", id -> new BaseScytheItem(id, ToolMaterial.STONE, 1));
@@ -144,7 +144,7 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> IRON_SCYTHE = register("iron_scythe", id -> new BaseScytheItem(id, ToolMaterial.IRON, 2));
     public static final DeferredHolder<Item, Item> GOLDEN_SCYTHE = register("golden_scythe", id -> new BaseScytheItem(id, ToolMaterial.GOLD, 2));
     public static final DeferredHolder<Item, Item> DIAMOND_SCYTHE = register("diamond_scythe", id -> new BaseScytheItem(id, ToolMaterial.DIAMOND, 3));
-    public static final DeferredHolder<Item, Item> NETHERITE_SCYTHE = register("netherite_scythe", id -> new BaseScytheItem(id, ToolMaterial.NETHERITE, 3));
+    public static final DeferredHolder<Item, Item> NETHERITE_SCYTHE = register("netherite_scythe", id -> new BaseScytheItem(id, ToolMaterial.NETHERITE, 3, Item.Properties::fireResistant));
 
     public static final DeferredHolder<Item, Item> INFERIUM_SWORD = registerGear("inferium_sword", id -> new EssenceSwordItem(id, ModToolMaterials.INFERIUM, 1, 1));
     public static final DeferredHolder<Item, Item> INFERIUM_PICKAXE = registerGear("inferium_pickaxe", id -> new EssencePickaxeItem(id, ModToolMaterials.INFERIUM, 1, 1));
