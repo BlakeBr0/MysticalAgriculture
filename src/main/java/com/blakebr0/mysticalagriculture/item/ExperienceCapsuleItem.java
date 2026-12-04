@@ -41,7 +41,7 @@ public class ExperienceCapsuleItem extends BaseItem {
                 return InteractionResultHolder.success(stack);
             }
         } else {
-            if (experience < ExperienceCapsuleUtils.MAX_XP_POINTS && player.totalExperience > 0) {
+            if (experience < ExperienceCapsuleUtils.MAX_XP_POINTS && (player.experienceLevel > 0 || player.experienceProgress > 0)) {
                 var xpToTake = Math.min(ExperienceCapsuleUtils.MAX_XP_POINTS - experience, getExperienceToTake(player));
 
                 xpToTake -= ExperienceCapsuleUtils.addExperienceToCapsule(stack, xpToTake);
