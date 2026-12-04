@@ -5,7 +5,7 @@ import com.blakebr0.mysticalagriculture.registry.CropRegistry;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.ItemStack;
@@ -41,7 +41,7 @@ public class CropComponentIngredient implements ICustomIngredient {
 
         var stack = this.getItems().filter(s -> input.is(s.getItem())).findFirst();
 
-        return stack.filter(s -> this.testComponents(s.getComponents(), input)).isPresent();
+        return stack.filter(s -> this.testComponents(s.getComponentsPatch(), input)).isPresent();
     }
 
     @Override
@@ -73,11 +73,11 @@ public class CropComponentIngredient implements ICustomIngredient {
         };
     }
 
-    private boolean testComponents(DataComponentMap components, ItemStack stack) {
-        for (var entry : components) {
-            var type = entry.type();
-            var value = entry.value();
-            if (!stack.has(type) || !value.equals(stack.get(type))) {
+    private boolean testComponents(DataComponentPatch components, ItemStack stack) {
+        for (var entry : components.entrySet()) {
+            var type = entry.getKey();
+            var value = entry.getValue();
+            if (value.isEmpty() && stack.has(type) || value.isPresent() && !value.get().equals(stack.get(type))) {
                 return false;
             }
         }

@@ -175,7 +175,7 @@ public final class ModCrops {
     // ASTRAL SORCERY
     public static final Crop AQUAMARINE = new Crop(MysticalAgriculture.resource("aquamarine"), CropTier.THREE, CropType.RESOURCE, LazyIngredient.item("astralsorcery:aquamarine"));
     public static final Crop STARMETAL = new Crop(MysticalAgriculture.resource("starmetal"), CropTier.FOUR, CropType.RESOURCE, LazyIngredient.item("astralsorcery:starmetal_ingot"));
-    public static final Crop ROCK_CRYSTAL = new Crop(MysticalAgriculture.resource("rock_crystal"), CropTier.FIVE, CropType.RESOURCE, LazyIngredient.item("astralsorcery:rock_crystal"));
+    public static final Crop ROCK_CRYSTAL = new Crop(MysticalAgriculture.resource("rock_crystal"), CropTier.FIVE, CropType.RESOURCE, LazyIngredient.tag("astralsorcery:rock_crystal"));
 
     // PNEUMATICCRAFT
     public static final Crop COMPRESSED_IRON = new Crop(MysticalAgriculture.resource("compressed_iron"), CropTier.FOUR, CropType.RESOURCE, LazyIngredient.tag("c:ingots/compressed_iron"));
