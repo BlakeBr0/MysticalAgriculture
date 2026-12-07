@@ -144,7 +144,7 @@ publishing {
 
     repositories {
         maven {
-            url = 'https://maven.blakesmods.com'
+            url = 'https://maven.blakesmods.com/releases'
 
             credentials {
                 username = System.getenv('BLAKESMODS_MAVEN_USERNAME')
