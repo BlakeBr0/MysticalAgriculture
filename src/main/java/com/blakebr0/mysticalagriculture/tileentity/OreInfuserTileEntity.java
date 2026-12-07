@@ -34,6 +34,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jspecify.annotations.Nullable;
 
@@ -208,9 +209,18 @@ public class OreInfuserTileEntity extends BaseInventoryTileEntity implements Men
 
                         if (tile.progress >= tile.getOperationTime()) {
                             var ingredients = recipe.getIngredients();
-                            for (int i = 0; i < INPUT_SLOTS.length && i < ingredients.size(); i++) {
+                            var taken = new boolean[ingredients.size()];
+
+                            for (int i = 0; i < INPUT_SLOTS.length; i++) {
                                 var slot = INPUT_SLOTS[i];
-                                tile.inventory.extract(slot, tile.inventory.getResource(slot), ingredients.get(i).count(), tx, true);
+                                for (var ingredient : ingredients) {
+                                    var stack = ItemUtil.getStack(tile.inventory, slot);
+
+                                    if (!taken[i] && ingredient.test(stack)) {
+                                        tile.inventory.extract(slot, tile.inventory.getResource(slot), ingredient.count(), tx, true);
+                                        taken[i] = true;
+                                    }
+                                }
                             }
 
                             tile.inventory.insert(OUTPUT_SLOT, ItemResource.of(result), result.count(), tx, true);
