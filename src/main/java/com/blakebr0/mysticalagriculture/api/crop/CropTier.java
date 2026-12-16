@@ -4,6 +4,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 
@@ -40,7 +41,7 @@ public class CropTier {
     public CropTier(ResourceLocation id, int value, int color, ChatFormatting textColor) {
         this.id = id;
         this.value = value;
-        this.color = color;
+        this.color = FastColor.ARGB32.color(255, color);
         this.textColor = textColor;
         this.fertilizable = true;
         this.secondarySeedDrop = true;
