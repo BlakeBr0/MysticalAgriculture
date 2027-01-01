@@ -31,7 +31,7 @@ public class EnchanterOutputSlot extends Slot {
         if (player.level().isClientSide())
             return;
 
-        var input = this.matrix.toCraftingInput(2, 1);
+        var input = this.matrix.toShapelessCraftingInput(0, 3);
         var recipe = ((ServerLevel) player.level()).recipeAccess().getRecipeFor(ModRecipeTypes.ENCHANTER.get(), input, player.level());
         var remaining = recipe.map(r -> r.value().getRemainingItems(input)).orElseGet(NonNullList::create);
 

@@ -23,9 +23,12 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.common.util.RecipeMatcher;
+import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Predicate;
 
 public class EnchanterRecipe implements IEnchanterRecipe {
     public static final MapCodec<EnchanterRecipe> MAP_CODEC = RecordCodecBuilder.mapCodec(builder ->
@@ -66,19 +69,13 @@ public class EnchanterRecipe implements IEnchanterRecipe {
 
     @Override
     public boolean matches(CraftingInput inventory, Level level) {
+        if (inventory.size() < 3 || inventory.getItem(2).isEmpty())
+            return false;
+
         if (this.inputs.size() != inventory.ingredientCount() - 1)
             return false;
 
-        var inputs = NonNullList.<ItemStack>create();
-
-        for (var i = 0; i < inventory.size() - 1; i++) {
-            var item = inventory.getItem(i);
-            if (!item.isEmpty()) {
-                inputs.add(item);
-            }
-        }
-
-        return RecipeMatcher.findMatches(inputs, this.inputs.stream().map(SizedIngredient::ingredient).toList()) != null;
+        return this.findIngredientMatches(inventory, new ArrayList<>(), 1) != null;
     }
 
     @Override
@@ -88,6 +85,9 @@ public class EnchanterRecipe implements IEnchanterRecipe {
 
     @Override
     public ItemStack assemble(CraftingInput inventory, int level) {
+        if (level <= 0)
+            return ItemStack.EMPTY;
+
         var stack = inventory.getItem(2);
 
         if (this.enchantment.value().canEnchant(stack)) {
@@ -141,16 +141,38 @@ public class EnchanterRecipe implements IEnchanterRecipe {
     public NonNullList<ItemStack> getRemainingItems(CraftingInput inventory, int level) {
         var remaining = NonNullList.withSize(inventory.size(), ItemStack.EMPTY);
 
-        for (int i = 0; i < 2; i++) {
-            var stack = inventory.getItem(i);
-            var count = this.inputs.get(i).count() * level;
+        if (level <= 0) {
+            for (var i = 0; i < inventory.size(); i++) {
+                remaining.set(i, inventory.getItem(i).copy());
+            }
 
-            remaining.set(i, stack.copyWithCount(stack.getCount() - count));
+            return remaining;
         }
 
-        var stack = inventory.getItem(2);
-        if (stack.getCount() > 1) {
-            remaining.set(2, stack.copyWithCount(stack.getCount() - 1));
+        var slotIndices = new ArrayList<Integer>();
+        var matches = this.findIngredientMatches(inventory, slotIndices, level);
+
+        if (matches == null) {
+            matches = this.findIngredientMatches(inventory, slotIndices, 0);
+        }
+
+        if (matches != null) {
+            for (var i = 0; i < matches.length; i++) {
+                var slot = slotIndices.get(i);
+                var stack = inventory.getItem(slot);
+                var count = (long) this.inputs.get(matches[i]).count() * level;
+
+                if (stack.getCount() > count) {
+                    remaining.set(slot, stack.copyWithCount((int) (stack.getCount() - count)));
+                }
+            }
+        }
+
+        if (inventory.size() > 2) {
+            var stack = inventory.getItem(2);
+            if (stack.getCount() > 1) {
+                remaining.set(2, stack.copyWithCount(stack.getCount() - 1));
+            }
         }
 
         return remaining;
@@ -158,36 +180,54 @@ public class EnchanterRecipe implements IEnchanterRecipe {
 
     @Override
     public int getMaxResultEnchantmentLevel(RecipeInput inventory) {
-        var levels = new int[this.inputs.size()];
-        var taken = new boolean[this.inputs.size()];
+        var maxLevel = this.enchantment.value().getMaxLevel();
+        if (maxLevel <= 0)
+            return 0;
 
-        for (var i = 0; i < this.inputs.size(); i++) {
-            var stack = inventory.getItem(i);
-            var count = 0;
+        var slotIndices = new ArrayList<Integer>();
+        if (this.findIngredientMatches(inventory, slotIndices, 1) == null)
+            return 0;
 
-            for (var input : this.inputs) {
-                if (taken[i])
-                    continue;
+        var low = 1;
+        var high = maxLevel;
 
-                if (input.test(stack)) {
-                    count = input.count();
-                    break;
-                }
-            }
+        while (low < high) {
+            var mid = (low + high + 1) >>> 1;
 
-            if (count == 0)
-                continue;
-
-            taken[i] = true;
-
-            var newLevel = stack.getCount() / count;
-
-            if (levels[i] == 0 || newLevel < levels[i]) {
-                levels[i] = Math.min(newLevel, this.enchantment.value().getMaxLevel());
+            if (this.findIngredientMatches(inventory, slotIndices, mid) != null) {
+                low = mid;
+            } else {
+                high = mid - 1;
             }
         }
 
-        return Arrays.stream(levels).min().orElse(0);
+        return low;
+    }
+
+    private int @Nullable [] findIngredientMatches(RecipeInput inventory, List<Integer> slotIndices, int level) {
+        var stacks = new ArrayList<ItemStack>();
+        slotIndices.clear();
+
+        var inputSlots = Math.min(2, inventory.size());
+
+        for (var i = 0; i < inputSlots; i++) {
+            var stack = inventory.getItem(i);
+            if (!stack.isEmpty()) {
+                stacks.add(stack);
+                slotIndices.add(i);
+            }
+        }
+
+        if (stacks.size() != this.inputs.size())
+            return null;
+
+        var predicates = this.inputs.stream()
+                .<Predicate<ItemStack>>map(input -> level > 0
+                        ? stack -> input.ingredient().test(stack) && stack.getCount() >= (long) input.count() * level
+                        : stack -> input.ingredient().test(stack))
+                .toList();
+
+        return RecipeMatcher.findMatches(stacks, predicates);
     }
 
     private static EnchanterRecipe fromNetwork(RegistryFriendlyByteBuf buffer) {
